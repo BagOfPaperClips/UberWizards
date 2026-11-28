@@ -12,6 +12,8 @@ public class CameraFollow : MonoBehaviour
     public float bannerTime = 2f;   // how long "Last screen!" stays up
     string banner;
     float bannerUntil;
+    public int CurrentScreen => index;   // nav function
+    public int SectionCount => sections.Count;
 
     public float followSmoothTime = 0.15f;
     public float entryInset = 1.5f;       // how far inside the new box the holder appears

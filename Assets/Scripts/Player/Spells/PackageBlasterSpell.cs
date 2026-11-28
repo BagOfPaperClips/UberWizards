@@ -1,15 +1,17 @@
 using UnityEngine;
+using System.Collections;
 
 public class PackageBlasterSpell : MonoBehaviour, ISpell
 {
     public float speed = 14f;
     public float lifetime = 2f;
-    public float flightTime = 0.6f;   // how long the package takes to fly to the middle
+    public float flightTime = 0.8f;   // how long the package takes to fly to the middle
     public AudioClip castSound;
     public AudioClip hitSound;
     public float volume = 1f;
     [Range(0f, 1f)]
     public float landNearCaster = 0.5f;   // 0 = at the other player, 0.5 = middle, 1 = on the caster
+
 
     GameObject caster;
 

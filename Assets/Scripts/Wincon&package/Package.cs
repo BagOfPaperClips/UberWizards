@@ -1,5 +1,6 @@
 using UnityEngine;
 using static UnityEditor.Experimental.GraphView.GraphView;
+using System.Collections;
 
 public class Package : MonoBehaviour
 {
@@ -9,6 +10,10 @@ public class Package : MonoBehaviour
     public float pickupDelay = 1.8f;   // the player who lost it can't regrab it for this long
     public float dropToss = 1.2f;      // small upward pop when dropped
     public PlayerMovement holder;    // null = nobody has it
+
+    Coroutine blastRoutine;
+    public float physicsHandoff = 0.2f;
+    float baseGravity;
 
     Rigidbody2D rb;
     PlayerMovement lastHolder;
@@ -24,6 +29,7 @@ public class Package : MonoBehaviour
     {
         Instance = this;
         rb = GetComponent<Rigidbody2D>();
+        baseGravity = rb.gravityScale;
         rb.sleepMode = RigidbodySleepMode2D.NeverSleep;
 
         // Only the SOLID collider ignores the players. The trigger must stay active to detect them.
@@ -53,6 +59,7 @@ public class Package : MonoBehaviour
                 break;
             }
         }
+
     }
 
     void OnTriggerStay2D(Collider2D other)
@@ -68,6 +75,12 @@ public class Package : MonoBehaviour
 
     void PickUp(PlayerMovement player)
     {
+        if (blastRoutine != null)
+        {
+            StopCoroutine(blastRoutine);
+            blastRoutine = null;
+            rb.gravityScale = baseGravity;  
+        }
         holder = player;
         rb.linearVelocity = Vector2.zero;
         rb.simulated = false;   // no physics while carried
@@ -80,13 +93,42 @@ public class Package : MonoBehaviour
     {
         if (holder != null) Drop();   // knock it loose first
 
-        Vector2 start = transform.position;
-        float g = Physics2D.gravity.y * rb.gravityScale;   // gravity acting on the package (negative)
+        if (blastRoutine != null) StopCoroutine(blastRoutine);
+        blastRoutine = StartCoroutine(BlastRoutine(target, flightTime));
+    }
 
-        // Pick a velocity that lands the package on the target after flightTime seconds
-        float vx = (target.x - start.x) / flightTime;
-        float vy = (target.y - start.y - 0.5f * g * flightTime * flightTime) / flightTime;
+    IEnumerator BlastRoutine(Vector2 target, float flightTime)
+    {
+        Vector2 start = transform.position;
+        float arcHeight = 2f;
+        float handoff = Mathf.Clamp(physicsHandoff, 0.1f, 0.9f);
+        float scriptedTime = flightTime * handoff;
+        float dt = Time.fixedDeltaTime;
+
+        rb.simulated = true;     // keep physics
+        rb.gravityScale = 0f;    
+
+        for (float t = 0f; t < scriptedTime; t += dt)
+        {
+            float k = (t + dt) / flightTime;
+            Vector2 next = Vector2.Lerp(start, target, k);
+            next.y += arcHeight * 2f * k * (1f - k);   // arc for the package
+
+            rb.linearVelocity = (next - rb.position) / dt;   // steer along the arc using velocity
+            yield return new WaitForFixedUpdate();
+        }
+
+        // Hand over to normal gravity, aimed so it still lands on the target
+        rb.gravityScale = baseGravity;
+
+        Vector2 here = rb.position;
+        float remaining = flightTime - scriptedTime;
+        float g = Physics2D.gravity.y * baseGravity;
+        float vx = (target.x - here.x) / remaining;
+        float vy = (target.y - here.y - 0.5f * g * remaining * remaining) / remaining;
         rb.linearVelocity = new Vector2(vx, vy);
+
+        blastRoutine = null;
     }
 
 

@@ -30,7 +30,7 @@ public class ReadyUp : MonoBehaviour
     private void Start()
     {
         loadingScreen.SetActive(true);
-        //wizard1Body.SetActive(false);
+        wizard1Body.SetActive(false);
     }
     private void Update()
     {

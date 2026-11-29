@@ -1,7 +1,10 @@
 using System;
 using System.Collections;
+using System.Globalization;
 using System.IO.Ports;
 using System.Linq;
+using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
 
@@ -9,9 +12,15 @@ public class Aurdino : MonoBehaviour
 {
     public string portName = "COM4";
     public int baudRate = 19200;
-    public int connectTimeoutMs = 2000; //2 second timeout
+    public int connectTimeoutMs = 15000;
 
     private SerialPort serialPort;
+    private Thread readThread;
+    private volatile bool keepReading = false;
+    private volatile string latestRawLine = null;
+    private volatile bool gotFirstValidLine = false;
+    private volatile string debugRawSample = null;
+
     public string latestMessage;
 
     public float roll;
@@ -39,16 +48,24 @@ public class Aurdino : MonoBehaviour
 
     IEnumerator TryConnect()
     {
-        if (!SerialPort.GetPortNames().Contains(portName))
+        string[] ports = SerialPort.GetPortNames();
+        if (!ports.Any(p => p.Equals(portName, StringComparison.OrdinalIgnoreCase)))
         {
-            Debug.Log("COM not found");
-            isArduinoConnected = false;
+            Debug.LogWarning($"[BT] {portName} not listed in Windows ports.");
             yield break;
         }
 
-        serialPort = new SerialPort(portName, baudRate);
-        serialPort.ReadTimeout = 50;
-        serialPort.WriteTimeout = 50;
+        string formattedPort = portName.StartsWith(@"\\.\") ? portName : @"\\.\" + portName;
+
+        // Keep configuration minimal—Windows 11 Bluetooth SPP dislikes DTR/RTS/DiscardInBuffer
+        serialPort = new SerialPort(formattedPort, baudRate, Parity.None, 8, StopBits.One)
+        {
+            ReadTimeout = 500,
+            WriteTimeout = 500
+        };
+
+        Exception openException = null;
+        Debug.Log($"[BT] Attempting Open() on {portName}...");
 
         Task openTask = Task.Run(() =>
         {
@@ -56,96 +73,180 @@ public class Aurdino : MonoBehaviour
             {
                 serialPort.Open();
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                openException = ex;
             }
         });
 
-        // Wait until either the port opens OR your custom timeout expires
         float timer = 0f;
         float maxWaitSeconds = connectTimeoutMs / 1000f;
 
         while (!openTask.IsCompleted && timer < maxWaitSeconds)
         {
-            timer += Time.deltaTime;
+            timer += Time.unscaledDeltaTime;
             yield return null;
         }
 
-       
-        if (openTask.IsCompleted && serialPort != null && serialPort.IsOpen)
+        if (!openTask.IsCompleted)
+        {
+            Debug.LogWarning($"[BT] Open() hung past {maxWaitSeconds}s.");
+            CleanupPort();
+            yield break;
+        }
+
+        if (openException != null || serialPort == null || !serialPort.IsOpen)
+        {
+            Debug.LogWarning($"[BT] Open() failed: {openException?.Message}");
+            CleanupPort();
+            yield break;
+        }
+
+        Debug.Log($"[BT] Port opened in {timer:F1}s! Listening for raw bytes...");
+
+        keepReading = true;
+        gotFirstValidLine = false;
+        readThread = new Thread(ReadRawBytesLoop) { IsBackground = true };
+        readThread.Start();
+
+        // Wait up to 6 seconds for valid data after the slow flash starts
+        float dataWait = 0f;
+        while (!gotFirstValidLine && dataWait < 6.0f)
+        {
+            dataWait += Time.unscaledDeltaTime;
+            yield return null;
+        }
+
+        if (gotFirstValidLine)
         {
             isArduinoConnected = true;
-            Debug.Log("HC-05 Connected!!");
+            Debug.Log("[BT] Valid data confirmed! Switching to Arduino.");
         }
         else
         {
-            
-            isArduinoConnected = false;
+            Debug.LogWarning($"[BT] Timed out waiting for valid 7-value line. Raw sample seen: '{debugRawSample ?? "NONE (0 bytes received)"}'");
+            CleanupPort();
+        }
+    }
 
-            // Dispose in background if the driver is still hanging
-            SerialPort portToClose = serialPort;
-            serialPort = null;
-            _ = Task.Run(() => 
-            { 
-                try 
-                { portToClose?.Dispose(); } 
-                catch 
-                { 
-                } 
-            });
+    // Reads raw bytes directly instead of ReadLine() so missing '\n' or '\r' never blocks it
+    private void ReadRawBytesLoop()
+    {
+        StringBuilder sb = new StringBuilder();
+        byte[] buffer = new byte[256];
+
+        while (keepReading && serialPort != null && serialPort.IsOpen)
+        {
+            try
+            {
+                int bytesRead = serialPort.BaseStream.Read(buffer, 0, buffer.Length);
+                if (bytesRead > 0)
+                {
+                    string chunk = Encoding.ASCII.GetString(buffer, 0, bytesRead);
+                    if (debugRawSample == null) debugRawSample = chunk;
+
+                    sb.Append(chunk);
+                    string accumulated = sb.ToString();
+
+                    int newlineIndex;
+                    while ((newlineIndex = accumulated.IndexOfAny(new[] { '\n', '\r' })) >= 0)
+                    {
+                        string line = accumulated.Substring(0, newlineIndex).Trim();
+                        accumulated = accumulated.Substring(newlineIndex + 1);
+
+                        if (!string.IsNullOrEmpty(line))
+                        {
+                            debugRawSample = line;
+                            if (line.Split(',').Length == 7)
+                            {
+                                gotFirstValidLine = true;
+                                latestRawLine = line;
+                            }
+                        }
+                    }
+
+                    sb.Clear();
+                    sb.Append(accumulated);
+                }
+            }
+            catch (TimeoutException) { }
+            catch (Exception e)
+            {
+                if (keepReading)
+                {
+                    Debug.LogWarning($"[BT] Stream error: {e.Message}");
+                    isArduinoConnected = false;
+                }
+                break;
+            }
         }
     }
 
     void Update()
     {
-        if (isArduinoConnected && serialPort != null && serialPort.IsOpen && serialPort.BytesToRead > 0)
+        if (!isArduinoConnected || string.IsNullOrEmpty(latestRawLine))
+            return;
+
+        latestMessage = latestRawLine;
+        latestRawLine = null;
+
+        string[] sections = latestMessage.Split(',');
+        if (sections.Length != 7)
+            return;
+
+        try
         {
-            try
+            roll = float.Parse(sections[0], CultureInfo.InvariantCulture);
+            pitch = float.Parse(sections[1], CultureInfo.InvariantCulture);
+            yaw = float.Parse(sections[2], CultureInfo.InvariantCulture);
+            Xvalues = float.Parse(sections[3], CultureInfo.InvariantCulture);
+            Yvalues = float.Parse(sections[4], CultureInfo.InvariantCulture);
+            button1 = int.Parse(sections[5]);
+            button2 = int.Parse(sections[6]);
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning($"[BT] Parse error on '{latestMessage}': {e.Message}");
+            return;
+        }
+
+        if (button1 == 1 && button2 == 1)
+        {
+            yawSet = yaw;
+            xSet = Xvalues;
+            ySet = Yvalues;
+        }
+
+        NEWXvalues = xSet - Xvalues;
+        NEWYvalues = ySet - Yvalues;
+        newYaw = yawSet - yaw;
+    }
+
+    private void CleanupPort()
+    {
+        keepReading = false;
+        isArduinoConnected = false;
+
+        SerialPort portToClose = serialPort;
+        serialPort = null;
+
+        if (portToClose != null)
+        {
+            Task.Run(() =>
             {
-                latestMessage = serialPort.ReadLine();
-
-                string[] sections = latestMessage.Trim().Split(',');
-                if (sections.Length != 7) return;
-
-                roll = float.Parse(sections[0]);
-                pitch = float.Parse(sections[1]);
-                yaw = float.Parse(sections[2]);
-                Xvalues = float.Parse(sections[3]);
-                Yvalues = float.Parse(sections[4]);
-                button1 = int.Parse(sections[5]);
-                button2 = int.Parse(sections[6]);
-            }
-            catch (TimeoutException)
-            {
-            }
-            catch (Exception e)
-            {
-                Debug.LogWarning("Serial read error: " + e.Message);
-            }
-
-            if (button1 == 1 && button2 == 1)
-            {
-                Debug.Log("BOTH ARE CLICKED");
-                yawSet = yaw;
-                xSet = Xvalues;
-                ySet = Yvalues;
-            }
-
-            NEWXvalues = xSet - Xvalues;
-            NEWYvalues = ySet - Yvalues;
-            newYaw = yawSet - yaw;
-
-            Debug.Log("NewYaw: " + newYaw);
-            Debug.Log("zeroing value: " + yawSet);
-            Debug.Log("RAWYaw: " + yaw);
+                try
+                {
+                    if (portToClose.IsOpen)
+                        portToClose.Close();
+                    portToClose.Dispose();
+                }
+                catch { }
+            });
         }
     }
 
-    void OnApplicationQuit()
+    void OnDestroy()
     {
-        if (serialPort != null && serialPort.IsOpen)
-        {
-            serialPort.Close();
-        }
+        CleanupPort();
     }
 }

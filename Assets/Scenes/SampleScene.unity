@@ -3504,6 +3504,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   portName: COM4
   baudRate: 19200
+  connectTimeoutMs: 4000
   latestMessage: 
   roll: 0
   pitch: 0
@@ -3515,6 +3516,7 @@ MonoBehaviour:
   yawSet: 0
   xSet: 0
   ySet: 0
+  isArduinoConnected: 0
 --- !u!1 &533630239
 GameObject:
   m_ObjectHideFlags: 0
@@ -5789,7 +5791,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &869157628
 RectTransform:
   m_ObjectHideFlags: 0
@@ -5856,7 +5858,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1429638641}
         m_TargetAssemblyTypeName: SceneTransition, Assembly-CSharp
-        m_MethodName: StartGame
+        m_MethodName: Restart
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}

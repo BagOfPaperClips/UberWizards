@@ -18,6 +18,11 @@ public class SceneTransition : MonoBehaviour
 
         SceneManager.LoadScene("SampleScene");
     }
+    public void Restart()
+    {
+
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+    }
     public void QuitGame()
     {
         Application.Quit();

@@ -4022,7 +4022,7 @@ MonoBehaviour:
     m_Bits: 8
   facing: 1
   playerNumber: 1
-  inputMode: 1
+  inputMode: 0
   objectiveDirection: 1
   carrySpeedMultiplier: 1
 --- !u!114 &591820605
@@ -4039,26 +4039,31 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   spawnOffset: {x: 0.8, y: 0}
   spells:
-  - spellName: Freeze
+  - spellName: Spell 1
     key: 49
     cooldown: 4
     prefab: {fileID: 3527738473384433443, guid: 9d8b341134108ef459cc713b27763eb9, type: 3}
-    nextCastTime: 4
+    nextCastTime: 0
+    inputMode: 0
   - spellName: Spell 2
     key: 50
     cooldown: 6
     prefab: {fileID: 3527738473384433443, guid: aba32b1c4adc94c4ebe27cd5306dea87, type: 3}
-    nextCastTime: 4
+    nextCastTime: 0
+    inputMode: 0
   - spellName: Spell 3
     key: 51
-    cooldown: 5
+    cooldown: 6
     prefab: {fileID: 7820112239303267353, guid: af5b042f75c96b84fbac853a00ff1950, type: 3}
-    nextCastTime: 4
+    nextCastTime: 0
+    inputMode: 0
   - spellName: Spell 4
     key: 52
     cooldown: 8
     prefab: {fileID: 5601033556045908044, guid: 6792b21270a93a247b229e3bbac031b3, type: 3}
-    nextCastTime: 4
+    nextCastTime: 0
+    inputMode: 0
+  inputMode: 1
 --- !u!70 &591820606
 CapsuleCollider2D:
   m_ObjectHideFlags: 0
@@ -4442,9 +4447,9 @@ GameObject:
   - component: {fileID: 648161303}
   - component: {fileID: 648161302}
   - component: {fileID: 648161306}
+  - component: {fileID: 648161308}
   - component: {fileID: 648161305}
   - component: {fileID: 648161307}
-  - component: {fileID: 648161308}
   m_Layer: 7
   m_Name: Player2
   m_TagString: Untagged
@@ -4563,26 +4568,31 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   spawnOffset: {x: 0.8, y: 0}
   spells:
-  - spellName: Freeze
+  - spellName: Spell 1
     key: 55
     cooldown: 4
     prefab: {fileID: 3527738473384433443, guid: 9d8b341134108ef459cc713b27763eb9, type: 3}
-    nextCastTime: 4
+    nextCastTime: 0
+    inputMode: 0
   - spellName: Spell 2
     key: 56
     cooldown: 6
     prefab: {fileID: 3527738473384433443, guid: aba32b1c4adc94c4ebe27cd5306dea87, type: 3}
-    nextCastTime: 4
+    nextCastTime: 0
+    inputMode: 0
   - spellName: Spell 3
     key: 57
-    cooldown: 5
+    cooldown: 6
     prefab: {fileID: 7820112239303267353, guid: af5b042f75c96b84fbac853a00ff1950, type: 3}
-    nextCastTime: 4
+    nextCastTime: 0
+    inputMode: 0
   - spellName: Spell 4
     key: 48
     cooldown: 8
     prefab: {fileID: 5601033556045908044, guid: 6792b21270a93a247b229e3bbac031b3, type: 3}
-    nextCastTime: 4
+    nextCastTime: 0
+    inputMode: 0
+  inputMode: 0
 --- !u!70 &648161306
 CapsuleCollider2D:
   m_ObjectHideFlags: 0

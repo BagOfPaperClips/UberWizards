@@ -13,10 +13,14 @@ public class SpellSlot
     public float cooldown = 4f;
     public GameObject prefab;
     [HideInInspector] public float nextCastTime;
+    public enum InputMode { Key, Ard }
+    public InputMode inputMode = InputMode.Key;
 }
 
 public class SpellCaster : MonoBehaviour
 {
+    public enum InputMode { Key, Ard }
+    public InputMode inputMode = InputMode.Key;
     public Vector2 spawnOffset = new Vector2(0.8f, 0f);   // in front of the player; flips with facing
     public SpellSlot[] spells = new SpellSlot[]
     {
@@ -27,6 +31,7 @@ public class SpellCaster : MonoBehaviour
     };
 
     PlayerMovement movement;
+
 
     void Awake()
     {
@@ -40,20 +45,23 @@ public class SpellCaster : MonoBehaviour
 
     void Update()
     {
-        for (int i = 0; i < spells.Length; i++)
+        if (inputMode == InputMode.Key)
         {
-            if (Input.GetKeyDown(spells[i].key))
-                TryCast(i);
+
+            for (int i = 0; i < spells.Length; i++)
+            {
+                if (Input.GetKeyDown(spells[i].key))
+                    TryCast(i);
+            }
         }
 
-
         //THIS IS THE WHAT IM TRYING TO DO. IT TRIGGERS BOTH WIZARDS
-        if (Aurdino.SpellEngaged1)
+        else if (inputMode == InputMode.Ard)
         {
             Aurdino.SpellEngaged1 = false;
             TryCast(0);
         }
-            
+
     }
 
     void TryCast(int index)

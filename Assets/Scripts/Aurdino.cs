@@ -39,6 +39,12 @@ public class Aurdino : MonoBehaviour
     public float xSet;
     public float ySet;
 
+    public float newRoll;
+    public float rollSet;
+
+    public static float newPitch;
+    public float pitchSet;
+
     public bool isArduinoConnected = false;
 
     public static bool SpellEngaged1;
@@ -217,13 +223,17 @@ public class Aurdino : MonoBehaviour
             yawSet = yaw;
             xSet = Xvalues;
             ySet = Yvalues;
+            rollSet = roll;
+            pitchSet = pitch;
         }
 
         NEWXvalues = xSet - Xvalues;
         NEWYvalues = ySet - Yvalues;
         newYaw = yawSet - yaw;
 
-        if (button2 == 1)
+        Debug.Log("newPitch: " + newPitch);
+        newPitch = pitchSet - pitch; // 5  / -6
+        if (button2 == 1 && button1 != 1)
         {
             SpellEngaged1 = true;
             bool stage1 = false;
@@ -247,6 +257,7 @@ public class Aurdino : MonoBehaviour
                 SpellEngaged1 = true;
             }
         }
+        
     }
 
     private void CleanupPort()

@@ -55,11 +55,15 @@ public class SpellCaster : MonoBehaviour
             }
         }
 
+
         //THIS IS THE WHAT IM TRYING TO DO. IT TRIGGERS BOTH WIZARDS
         else if (inputMode == InputMode.Ard)
         {
-            Aurdino.SpellEngaged1 = false;
-            TryCast(0);
+            if (Aurdino.SpellEngaged1)
+            {
+                Aurdino.SpellEngaged1 = false;
+                TryCast(0);
+            }
         }
 
     }

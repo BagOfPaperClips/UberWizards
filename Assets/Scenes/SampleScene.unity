@@ -3516,6 +3516,9 @@ MonoBehaviour:
   yawSet: 0
   xSet: 0
   ySet: 0
+  newRoll: 0
+  rollSet: 0
+  pitchSet: 0
   isArduinoConnected: 0
 --- !u!1 &533630239
 GameObject:
@@ -4022,7 +4025,7 @@ MonoBehaviour:
     m_Bits: 8
   facing: 1
   playerNumber: 1
-  inputMode: 0
+  inputMode: 1
   objectiveDirection: 1
   carrySpeedMultiplier: 1
 --- !u!114 &591820605
@@ -4037,6 +4040,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3bb9398532412f948914836fab247d18, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  inputMode: 1
   spawnOffset: {x: 0.8, y: 0}
   spells:
   - spellName: Spell 1
@@ -4063,7 +4067,6 @@ MonoBehaviour:
     prefab: {fileID: 5601033556045908044, guid: 6792b21270a93a247b229e3bbac031b3, type: 3}
     nextCastTime: 0
     inputMode: 0
-  inputMode: 1
 --- !u!70 &591820606
 CapsuleCollider2D:
   m_ObjectHideFlags: 0
@@ -4566,6 +4569,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3bb9398532412f948914836fab247d18, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  inputMode: 0
   spawnOffset: {x: 0.8, y: 0}
   spells:
   - spellName: Spell 1
@@ -4592,7 +4596,6 @@ MonoBehaviour:
     prefab: {fileID: 5601033556045908044, guid: 6792b21270a93a247b229e3bbac031b3, type: 3}
     nextCastTime: 0
     inputMode: 0
-  inputMode: 0
 --- !u!70 &648161306
 CapsuleCollider2D:
   m_ObjectHideFlags: 0

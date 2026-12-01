@@ -45,6 +45,15 @@ public class SpellCaster : MonoBehaviour
             if (Input.GetKeyDown(spells[i].key))
                 TryCast(i);
         }
+
+
+        //THIS IS THE WHAT IM TRYING TO DO. IT TRIGGERS BOTH WIZARDS
+        if (Aurdino.SpellEngaged1)
+        {
+            Aurdino.SpellEngaged1 = false;
+            TryCast(0);
+        }
+            
     }
 
     void TryCast(int index)

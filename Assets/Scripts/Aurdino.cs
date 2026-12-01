@@ -41,6 +41,8 @@ public class Aurdino : MonoBehaviour
 
     public bool isArduinoConnected = false;
 
+    public static bool SpellEngaged1;
+
     void Start()
     {
         StartCoroutine(TryConnect());
@@ -220,6 +222,31 @@ public class Aurdino : MonoBehaviour
         NEWXvalues = xSet - Xvalues;
         NEWYvalues = ySet - Yvalues;
         newYaw = yawSet - yaw;
+
+        if (button2 == 1)
+        {
+            SpellEngaged1 = true;
+            bool stage1 = false;
+            bool stage2 = false;
+            Debug.Log("Roll: " + roll);
+            Debug.Log("Pitch: " + pitch);
+            Debug.Log("Yaw: " + yaw);
+            // pitch -7 to -2
+            if (-9 > roll && -5 < roll)
+            {
+                Debug.Log("phase1");
+                stage1 = true;
+                
+            }
+            if(- 4 > roll && 0 < roll)
+            {
+                stage2 = true;
+            }
+            if(stage1 && stage2)
+            {
+                SpellEngaged1 = true;
+            }
+        }
     }
 
     private void CleanupPort()

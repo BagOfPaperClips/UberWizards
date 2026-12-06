@@ -21,8 +21,8 @@ public class PlayerMovement : MonoBehaviour
 
     Rigidbody2D rb;
     CapsuleCollider2D col;
-    float moveInput;
-    bool jumpPressed;
+    public float moveInput; //i used dis for the animation
+    public bool jumpPressed; //dis one too
     float speedMultiplier = 1f;
     float slowEndTime;
     SpriteRenderer sr;
@@ -115,7 +115,7 @@ public class PlayerMovement : MonoBehaviour
         boostEndTime = Time.time + duration;
     }
 
-    bool IsGrounded()
+    public bool IsGrounded()
     {
         return Physics2D.BoxCast(col.bounds.center, col.bounds.size, 0f, Vector2.down, 0.05f, groundLayer);
     }

@@ -21,6 +21,8 @@ public class Aurdino : MonoBehaviour
     private volatile bool gotFirstValidLine = false;
     private volatile string debugRawSample = null;
 
+    [SerializeField] GameObject readied;
+
     public string latestMessage;
 
     public float roll;
@@ -51,6 +53,7 @@ public class Aurdino : MonoBehaviour
 
     void Start()
     {
+        readied.SetActive(false);
         StartCoroutine(TryConnect());
     }
 
@@ -129,6 +132,7 @@ public class Aurdino : MonoBehaviour
         {
             isArduinoConnected = true;
             Debug.Log("[BT] Valid data confirmed! Switching to Arduino.");
+            readied.SetActive(true);
         }
         else
         {
@@ -252,10 +256,11 @@ public class Aurdino : MonoBehaviour
             {
                 stage2 = true;
             }
+            /*
             if(stage1 && stage2)
             {
                 SpellEngaged1 = true;
-            }
+            }*/
         }
         
     }

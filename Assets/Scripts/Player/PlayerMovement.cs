@@ -86,10 +86,10 @@ public class PlayerMovement : MonoBehaviour
         else if (inputMode == InputMode.Arduino)
         {
             // Arduino
-            //if (Aurdino.newYaw < -4) moveInput -= 1f;
-            //if (Aurdino.newYaw > 4) moveInput += 1f;
-            if (Aurdino.newPitch < -2) moveInput -= 1f;
-            if (Aurdino.newPitch > 2) moveInput += 1f;
+            if (Aurdino.newYaw < -4) moveInput -= 1f;
+            if (Aurdino.newYaw > 4) moveInput += 1f;
+            //if (Aurdino.newPitch < -2) moveInput -= 1f;
+            //if (Aurdino.newPitch > 2) moveInput += 1f;
 
             if (Aurdino.button1 == 1) jumpPressed = true;
         }

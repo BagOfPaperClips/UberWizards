@@ -27,4 +27,9 @@ public class PlayerAnimation : MonoBehaviour
 
     }
 
+    public void PlayCastAnimation(string spellname)
+    {
+        animator.SetTrigger(spellname);
+    }
+
 }

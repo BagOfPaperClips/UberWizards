@@ -19,6 +19,9 @@ public class SpellSlot
 
 public class SpellCaster : MonoBehaviour
 {
+
+
+    PlayerAnimation playerAnimation;
     public enum InputMode { Key, Ard }
     public InputMode inputMode = InputMode.Key;
     public Vector2 spawnOffset = new Vector2(0.8f, 0f);   // in front of the player; flips with facing
@@ -36,6 +39,8 @@ public class SpellCaster : MonoBehaviour
     void Awake()
     {
         movement = GetComponent<PlayerMovement>();
+        playerAnimation = GetComponent<PlayerAnimation>();
+
     }
     void Start()
     {
@@ -77,6 +82,9 @@ public class SpellCaster : MonoBehaviour
 
         if (Time.time < spell.nextCastTime) return;
         spell.nextCastTime = Time.time + spell.cooldown;
+
+        if (playerAnimation != null)
+            playerAnimation.PlayCastAnimation(spell.spellName);
 
         int facing = movement != null ? movement.facing : 1;
 
